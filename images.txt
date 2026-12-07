@@ -4,7 +4,7 @@
 #xhofe/alist:latest
 #支持指定架构
 
---platform=linux/amd64 library/python:3.12-slim-bookworm
+--platform=linux/amd64 ghcr.io/unseensnick/solverr:latest
 
 
 
