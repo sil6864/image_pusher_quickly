@@ -19,33 +19,34 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.repository.owner.id == github.event.sender.id
     steps:
-      - name: 【前置】初始磁盘状态
-        run: |
-          echo "===== Before all cleanup ====="
-          df -hT
+      - name: 初始磁盘
+        run: df -hT
 
-      - name: 【前置】基础系统清理
+      - name: 基础清理
         run: |
           sudo apt-get clean
           sudo rm -rf /var/lib/apt/lists/*
           docker system prune -af --volumes || true
+          sudo ctr -n k8s.io images prune || true
 
       - name: Maximize build space
-        uses: easimon/maximize-build-space@master
+        uses: easimon/maximize-build-space@v10
         with:
-          root-reserve-mb: 2048
+          root-reserve-mb: 3072
           swap-size-mb: 128
           remove-dotnet: 'true'
           remove-haskell: 'true'
-          build-mount-path: '/var/lib/docker/'
+          remove-android: 'true'
+          remove-codeql: 'true'
+          build-mount-path: '/var/lib'
 
-      - name: Restart docker
-        run: sudo service docker restart
-
-      - name: 【前置】清理后磁盘状态
+      - name: Restart docker & containerd
         run: |
-          echo "===== After maximize-build-space ====="
-          df -hT
+          sudo service containerd restart
+          sudo service docker restart
+
+      - name: 扩容后磁盘
+        run: df -hT
 
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -53,9 +54,15 @@ jobs:
       - name: Docker Setup Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Docker Login（安全方式）
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.ALIYUN_REGISTRY }}
+          username: ${{ env.ALIYUN_REGISTRY_USER }}
+          password: ${{ env.ALIYUN_REGISTRY_PASSWORD }}
+
       - name: Build and push image Aliyun
         run: |
-          docker login -u $ALIYUN_REGISTRY_USER -p $ALIYUN_REGISTRY_PASSWORD $ALIYUN_REGISTRY
           declare -A duplicate_images
           declare -A temp_map
           while IFS= read -r line || [ -n "$line" ]; do
@@ -122,16 +129,10 @@ jobs:
               echo "docker push $new_image"
               docker push $new_image
               echo "开始清理当前镜像"
-              echo "=============================================================================="
               df -hT
-              echo "=============================================================================="
               docker rmi $image || true
               docker rmi $new_image || true
-              # 每次推送完成再回收一次垃圾，防止碎片堆积
               docker system prune -f || true
-              echo "当前镜像清理完毕"
-              echo "=============================================================================="
+              echo "清理完毕"
               df -hT
-              echo "=============================================================================="     
-              
           done < images.txt
