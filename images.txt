@@ -4,9 +4,7 @@
 #xhofe/alist:latest
 #支持指定架构
 
---platform=linux/arm64 naomi233/watchducker:latest
---platform=linux/amd64 naomi233/watchducker:latest
-
+--platform=linux/amd64 sil6864/epicgames:latest
 
 #--platform=linux/arm64 ghcr.io/resinat/resin:latest
 #--platform=linux/amd64 ghcr.io/resinat/resin:latest
