@@ -4,8 +4,10 @@
 #xhofe/alist:latest
 #支持指定架构
 
---platform=linux/arm64 ghcr.io/jwygithub/cloudflare-best-ip:latest
---platform=linux/amd64 ghcr.io/jwygithub/cloudflare-best-ip:latest
+--platform=linux/amd64 sil6864/epicgames:latest
+
+#--platform=linux/arm64 ghcr.io/jwygithub/cloudflare-best-ip:latest
+#--platform=linux/amd64 ghcr.io/jwygithub/cloudflare-best-ip:latest
 
 
 #--platform=linux/arm64 ghcr.io/resinat/resin:latest
