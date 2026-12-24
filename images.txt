@@ -3,6 +3,7 @@
 #k8s.gcr.io/kube-state-metrics/kube-state-metrics:v2.0.0
 #xhofe/alist:latest
 #支持指定架构
+# registry.cn-hangzhou.aliyuncs.com/sil6864/linux_amd64_moviepilot-v2:latest
 
 --platform=linux/amd64 jxxghp/moviepilot-lite:latest
 
